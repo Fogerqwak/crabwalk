@@ -1,6 +1,6 @@
 {
   "name": "crabwalk",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Unofficial: a pixel crab on the Claude desktop app's message box that acts out what Claude is doing, then walks and jumps along it",
   "license": "MIT",
   "userConfig": {
@@ -11,6 +11,12 @@
       "default": 72,
       "min": 24,
       "max": 160
+    },
+    "language": {
+      "type": "string",
+      "title": "Crab language",
+      "description": "What the crab speaks: en or ru",
+      "default": "en"
     }
   },
   "types": "./types/index.d.ts"

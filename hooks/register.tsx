@@ -13,7 +13,7 @@ const turn = atom({ plugin: 'crabwalk', key: 'turn' } as const, 0)
 const tool = atom({ plugin: 'crabwalk', key: 'tool' } as const, null)
 const isWalking = atom({ plugin: 'crabwalk', key: 'isWalking' } as const, true)
 
-const USAGE = 'Crab: /crab size 24-160, /crab off|on'
+const USAGE = 'Crab: /crab size 24-160, /crab off|on, /crab talk off|on, /crab lang en|ru'
 const clampSize = (n: number) => Math.min(160, Math.max(24, Math.round(n)))
 
 // Which scene a tool gets. Bash is split by its command: building and testing get
@@ -46,9 +46,10 @@ async function sizeOf($: Engine, configured: number): Promise<number> {
 export const register: Register = (on, options) => {
   // The settings field (userConfig crabSize), unless /crab size set one since.
   const configured = clampSize(Number(options.crabSize ?? 72))
+  const language = options.language === 'ru' ? 'ru' : 'en'
 
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'crab', description: 'The crab: size 24-160, off|on' })
+    await $.command.register({ name: 'crab', description: 'The crab: size 24-160, off|on, talk off|on, lang en|ru' })
     const walk = await $.store.get('walk')
     await update($, isWalking, () => walk !== false)
     return next(e)
@@ -61,6 +62,16 @@ export const register: Register = (on, options) => {
       const value = clampSize(Number(size[1]))
       await $.store.set('crabSize', value)
       return { text: `Crab size: ${value}.` }
+    }
+    const talk = args.match(/^talk\s+(on|off)$/)
+    if (talk) {
+      await $.store.set('talk', talk[1] === 'on')
+      return { text: talk[1] === 'on' ? 'The crab talks again.' : 'The crab keeps quiet.' }
+    }
+    const lang = args.match(/^lang\s+(en|ru)$/)
+    if (lang) {
+      await $.store.set('lang', lang[1])
+      return { text: lang[1] === 'ru' ? 'Краб говорит по-русски.' : 'The crab speaks English.' }
     }
     const toggle = args.match(/^(?:walk\s+)?(on|off)$/)
     if (toggle) {
@@ -111,7 +122,7 @@ export const register: Register = (on, options) => {
     return (
       <Box>
         <Box position="absolute" anchor="above" bottom={-OVERLAP} right={0} width={e.props.floatColumns} height={rowsAt(scale) + OVERLAP}>
-          <Client key="crab" module="./walker.tsx" props={{ mood, activity, turn: await read($, turn), scale }} width="100%" height="100%" />
+          <Client key="crab" module="./walker.tsx" props={{ mood, activity, turn: await read($, turn), scale, lang: ((await $.store.get('lang')) ?? language) === 'ru' ? 'ru' : 'en', talk: (await $.store.get('talk')) !== false }} width="100%" height="100%" />
         </Box>
       </Box>
     )

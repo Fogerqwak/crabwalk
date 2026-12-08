@@ -33,6 +33,10 @@ The crab lives on the top edge of the message box. When you send a prompt it cli
 
 Asleep it redraws only a few times a second, and not at all while the window is in the background.
 
+## It talks
+
+Now and then a little bubble pops up over the crab with a joke about what is going on: when it climbs on, when Claude starts something new ("Please not rm -rf…"), after an answer or an error, on its walk, when you click it and when it dozes off. The lines are written in advance, in English and Russian; no model is called and nothing is sent anywhere.
+
 ## Settings
 
 | Command | What it does |
@@ -40,8 +44,10 @@ Asleep it redraws only a few times a second, and not at all while the window is 
 | `/crab size 96` | crab size, 24 to 160 (default 72) |
 | `/crab off` | hide the crab |
 | `/crab on` | bring it back |
+| `/crab talk off` | no bubbles (`on` brings them back) |
+| `/crab lang ru` | Russian lines (`en` for English, the default) |
 
-The size is also the `Crab size` field of the plugin's settings (`/config` in a terminal, or `pluginConfigs.crabwalk.crabSize` in `~/.claude/settings.json`). A size set with `/crab size` wins.
+The size and language are also the `Crab size` and `Crab language` fields of the plugin's settings (`/config` in a terminal, or `pluginConfigs.crabwalk.crabSize` in `~/.claude/settings.json`). What you set with `/crab` wins.
 
 ## Install
 
@@ -64,4 +70,5 @@ It draws in the Claude desktop app on macOS, Windows and Linux. The terminal kee
 ## Files
 
 - `hooks/walker.tsx`: the crab, its scenes and its walk on the message box
+- `hooks/lines.ts`: what the crab says
 - `hooks/register.tsx`: the `/crab` command and the drawing hooks

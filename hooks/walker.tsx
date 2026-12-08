@@ -1,5 +1,8 @@
 import type { ClientModule, ClientSurface, JsonValue } from 'claude-code'
 
+import { LINES } from './lines.js'
+import type { Lang, Topic } from './lines.js'
+
 // The crab on the message box, drawn in cells. Each pixel is `scale` columns wide
 // and half as many rows tall (scale may be a fraction); blank passes the pointer on.
 //
@@ -17,7 +20,7 @@ import type { ClientModule, ClientSurface, JsonValue } from 'claude-code'
 
 export type Mood = 'work' | 'party' | 'oops' | 'none' | 'asleep'
 export type Activity = 'hammer' | 'terminal' | 'read' | 'write' | 'search' | 'web' | 'team' | 'list' | 'plug' | 'magic' | 'toolbox' | 'think'
-export type WalkerProps = { mood: Mood; activity: Activity; turn: number; scale: number }
+export type WalkerProps = { mood: Mood; activity: Activity; turn: number; scale: number; lang: Lang; talk: boolean }
 
 type Phase = 'climb' | 'rise' | 'mount' | 'work' | 'intro' | 'stroll' | 'sleep'
 type Side = 'left' | 'right' | 'top'
@@ -39,6 +42,23 @@ type Live = {
   look: number
   jump: number // ticks left in a hop
   idle: number
+}
+
+// The speech bubble: what it says, ticks left on screen, ticks before it may speak again.
+type Speech = { line: string; left: number; quiet: number; lang: Lang; talk: boolean }
+const speech: Speech = { line: '', left: 0, quiet: 0, lang: 'en', talk: true }
+
+function say(topic: Topic, chance = 1): void {
+  if (!speech.talk || speech.quiet > 0 || Math.random() >= chance) return
+  const options = LINES[speech.lang][topic]
+  speech.line = options[Math.floor(Math.random() * options.length)] ?? ''
+  speech.left = ticks(2.8)
+  speech.quiet = ticks(5)
+}
+
+function hush(elapsed: number): void {
+  speech.left = Math.max(0, speech.left - elapsed)
+  speech.quiet = Math.max(0, speech.quiet - elapsed)
 }
 
 const TICK_MS = 40
@@ -235,9 +255,11 @@ export function advance(live: Live, ground: Ground, scale: number): void {
   const wall = CRAB_ROWS * scale // columns a climbing crab takes
   live.tick += 1
   if (live.jump > 0) live.jump -= 1
+  hush(1)
   const settle = () => {
     live.phase = live.mood === 'work' ? 'work' : live.mood === 'party' || live.mood === 'oops' ? 'intro' : 'stroll'
     live.tick = 0
+    if (live.phase === 'intro') { speech.quiet = 0; say(live.mood === 'oops' ? 'oops' : 'party') }
   }
   if (live.phase === 'climb' || live.phase === 'rise') {
     if (live.x < 0) {
@@ -252,6 +274,7 @@ export function advance(live: Live, ground: Ground, scale: number): void {
       live.x = live.side === 'left' ? ground.left - wall : live.side === 'right' ? ground.right : ground.left + 1 + Math.random() * room
       live.dir = live.side === 'right' ? -1 : 1
       live.lift = live.side === 'top' ? CRAB_ROWS + 1 : CRAB_COLS + (OVERLAP * 2) / scale
+      say('climb', 0.7)
     }
     // Eases out: quick from below, slowing as it reaches where it stops. A climber
     // stops with its middle where a standing crab's middle would be, at the box's
@@ -281,7 +304,7 @@ export function advance(live: Live, ground: Ground, scale: number): void {
     return
   }
   if (live.phase !== 'stroll') return
-  if (live.tick >= STROLL) { live.phase = 'sleep'; return }
+  if (live.tick >= STROLL) { live.phase = 'sleep'; speech.quiet = 0; say('sleep', 0.6); return }
   if (live.look > 0) { live.look -= 1; return }
   if (live.pause > 0) { live.pause -= 1; return }
   const lo = ground.left + 1
@@ -297,8 +320,9 @@ export function advance(live: Live, ground: Ground, scale: number): void {
   }
   if (live.jump > 0) return
   const roll = Math.random()
-  if (roll < 0.005) live.look = ticks(2)
-  else if (roll < 0.013) live.jump = HOP
+  if (roll < 0.004) say('stroll')
+  else if (roll < 0.009) live.look = ticks(2)
+  else if (roll < 0.016) live.jump = HOP
   else if (roll < 0.017) live.pause = ticks(0.7)
 }
 
@@ -378,6 +402,7 @@ const Walker: ClientModule<JsonValue, Redraw> = (raw, surface: ClientSurface<Red
         held.idle = (held.idle + 1) % DOZE
         if (held.idle !== 0 || !surface.isWindowFocused) return
         held.tick += DOZE
+        hush(DOZE)
         surface.setState({ tick: held.tick, jump: 0 })
         return
       }
@@ -388,6 +413,8 @@ const Walker: ClientModule<JsonValue, Redraw> = (raw, surface: ClientSurface<Red
       if (event.type !== 'down' || held.phase !== 'stroll' && held.phase !== 'sleep') return
       if (event.x < held.x || event.x >= held.x + CRAB_COLS * scale) return
       held.jump = HOP
+      speech.quiet = 0
+      say('click')
       surface.setState({ tick: held.tick, jump: held.jump })
     })
   }
@@ -400,8 +427,14 @@ const Walker: ClientModule<JsonValue, Redraw> = (raw, surface: ClientSurface<Red
     if (onBox) Object.assign(live, { x, phase: props.mood === 'party' || props.mood === 'oops' ? 'intro' : 'stroll' })
   }
   if (props.mood === 'work' && onBox && live.phase !== 'work') Object.assign(live, { phase: 'work', tick: 0, jump: 0, look: 0, pause: 0 })
+  speech.lang = props.lang === 'ru' ? 'ru' : 'en'
+  speech.talk = props.talk !== false
+  if (!speech.talk) speech.left = 0
+  const activity = props.activity ?? 'think'
+  // A new job: sometimes a word about it.
+  if (props.mood === 'work' && activity !== live.activity && live.phase === 'work') say(activity, 0.6)
   live.mood = props.mood
-  live.activity = props.activity ?? 'think'
+  live.activity = activity
   if (live.mood === 'asleep' && live.x < 0) live.x = groundOf(surface).left + 1
 
   const { Box, Text } = surface.elements
@@ -418,6 +451,11 @@ const Walker: ClientModule<JsonValue, Redraw> = (raw, surface: ClientSurface<Red
           </Box>
         ))}
       </Box>
+      {speech.left > 0 && speech.line !== '' ? (
+        <Box position="absolute" left={Math.max(0, Math.min(left, surface.columns - speech.line.length - 3))} top={Math.max(0, top - 2)} backgroundColor="#f1efe8" paddingX={1}>
+          <Text color="#1b1b1f">{speech.line}</Text>
+        </Box>
+      ) : null}
       {zs.map((z, i) => (
         <Box key={`z${i}`} position="absolute" left={z.left} top={z.top}>
           <Text color={z.color}>{z.text}</Text>
