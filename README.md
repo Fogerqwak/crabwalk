@@ -1,5 +1,7 @@
 # crabwalk
 
+![The crab climbs onto the message box, works, strolls and falls asleep](assets/crab.gif)
+
 A pixel crab that lives on the message box of the Claude desktop app. While Claude works, the crab acts out what it is doing. When Claude is done, it celebrates, walks and jumps along the box's top edge, then falls asleep. Click it and it jumps.
 
 Unofficial. Clawd is a trademark of Anthropic, PBC. This crab is fan art drawn from scratch; the project is not made by, affiliated with or endorsed by Anthropic.
