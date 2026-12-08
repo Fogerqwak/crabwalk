@@ -1,0 +1,17 @@
+{
+  "name": "crabwalk",
+  "version": "0.8.0",
+  "description": "Unofficial: a pixel crab on the Claude desktop app's message box that acts out what Claude is doing, then walks and jumps along it",
+  "license": "MIT",
+  "userConfig": {
+    "crabSize": {
+      "type": "number",
+      "title": "Crab size",
+      "description": "Size of the crab, 24 to 160",
+      "default": 72,
+      "min": 24,
+      "max": 160
+    }
+  },
+  "types": "./types/index.d.ts"
+}
