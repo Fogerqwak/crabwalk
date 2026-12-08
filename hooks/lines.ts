@@ -2,7 +2,7 @@
 
 export type Lang = 'en' | 'ru'
 export type Topic =
-  | 'climb' | 'party' | 'oops' | 'stroll' | 'click' | 'sleep'
+  | 'climb' | 'party' | 'oops' | 'stroll' | 'click' | 'sleep' | 'woken'
   | 'think' | 'terminal' | 'hammer' | 'read' | 'search' | 'write' | 'web' | 'team' | 'list' | 'plug' | 'magic' | 'toolbox'
 
 export const LINES: Record<Lang, Record<Topic, string[]>> = {
@@ -13,6 +13,7 @@ export const LINES: Record<Lang, Record<Topic, string[]>> = {
     stroll: ['Nice box you have here.', 'Stretching my legs.', 'Anything else, boss?', 'I could get used to this.', 'Sideways is the best way.'],
     click: ['Hey, that tickles!', 'Boop!', 'I am working here!', 'Careful, I pinch.', 'Again! Again!'],
     sleep: ['Wake me if you need me.', 'Five more minutes…', 'Off duty.'],
+    woken: ['Hey! I was sleeping!', 'Who dares wake me?', 'Ugh. Fine, I am up.', 'Five more minutes, I said!', 'Rude.'],
     think: ['Hmm…', 'Thinking very hard.', 'Brain go brrr.', 'Hold on, it is coming.'],
     terminal: ['Typing very fast.', 'Please not rm -rf…', 'Hacker mode on.', 'It is not a bug, it is a crab.'],
     hammer: ['If it breaks, hit harder.', 'Build, you beauty!', 'Tests, brace yourselves.', 'Bonk.'],
@@ -33,6 +34,7 @@ export const LINES: Record<Lang, Record<Topic, string[]>> = {
     stroll: ['Хорошее у тебя поле.', 'Разминаю лапки.', 'Ещё что-нибудь, шеф?', 'Хожу боком, имею право.', 'Красота.'],
     click: ['Щекотно!', 'Буп!', 'Эй, я на работе!', 'Осторожно, ущипну.', 'Ещё! Ещё!'],
     sleep: ['Будите, если что.', 'Ещё пять минуточек…', 'Смена окончена.'],
+    woken: ['Эй! Я же спал!', 'Кто посмел меня разбудить?', 'Ну всё, проснулся. Доволен?', 'Я же просил пять минут!', 'Хамство.'],
     think: ['Хмм…', 'Думаю изо всех клешней.', 'Мозг греется.', 'Сейчас, сейчас…'],
     terminal: ['Стучу по клавишам.', 'Только не rm -rf…', 'Режим хакера.', 'Это не баг, это краб.'],
     hammer: ['Не собирается? Молотком!', 'Тесты, держитесь.', 'Бам!', 'Собирайся, родной.'],

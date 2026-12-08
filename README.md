@@ -1,8 +1,8 @@
 # crabwalk
 
-![The crab climbs onto the message box, works, strolls and falls asleep](assets/crab.gif)
+![The crab climbs onto the message box, works and jokes, strolls, falls asleep and grumbles when woken](assets/crab.gif)
 
-A pixel crab that lives on the message box of the Claude desktop app. While Claude works, the crab acts out what it is doing. When Claude is done, it celebrates, walks and jumps along the box's top edge, then falls asleep. Click it and it jumps.
+A pixel crab that lives on the message box of the Claude desktop app. While Claude works, the crab acts out what it is doing. When Claude is done, it celebrates, walks and jumps along the box's top edge, then falls asleep. Click it and it jumps; click it asleep and it wakes up, grumbling.
 
 Unofficial. Clawd is a trademark of Anthropic, PBC. This crab is fan art drawn from scratch; the project is not made by, affiliated with or endorsed by Anthropic.
 
@@ -29,13 +29,13 @@ The crab lives on the top edge of the message box. When you send a prompt it cli
 
 1. after an answer it jumps and waves its claws; after an error it falls on its back and gets up;
 2. then for about ten seconds it walks along the edge between the box's two ends, hops, stops to look at you and turns at the ends;
-3. then it falls asleep, breathing slowly, z's drifting up. Click it and it jumps.
+3. then it falls asleep, breathing slowly, z's drifting up. Click it and it wakes up, grumbles about it, takes a short walk and dozes off again.
 
 Asleep it redraws only a few times a second, and not at all while the window is in the background.
 
 ## It talks
 
-Now and then a little bubble pops up over the crab with a joke about what is going on: when it climbs on, when Claude starts something new ("Please not rm -rf…"), after an answer or an error, on its walk, when you click it and when it dozes off. The lines are written in advance, in English and Russian; no model is called and nothing is sent anywhere.
+Now and then a little bubble pops up over the crab with a joke about what is going on: when it climbs on, when Claude starts something new ("Please not rm -rf…"), after an answer or an error, on its walk, when you click it, when it dozes off and when you wake it ("Who dares wake me?"). The lines are written in advance, in English and Russian; no model is called and nothing is sent anywhere.
 
 ## Settings
 

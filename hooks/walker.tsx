@@ -46,9 +46,9 @@ type Live = {
 
 // The speech bubble: what it says, ticks left on screen, ticks before it may speak again.
 type Speech = { line: string; left: number; quiet: number; lang: Lang; talk: boolean }
-const speech: Speech = { line: '', left: 0, quiet: 0, lang: 'en', talk: true }
+export const speech: Speech = { line: '', left: 0, quiet: 0, lang: 'en', talk: true }
 
-function say(topic: Topic, chance = 1): void {
+export function say(topic: Topic, chance = 1): void {
   if (!speech.talk || speech.quiet > 0 || Math.random() >= chance) return
   const options = LINES[speech.lang][topic]
   speech.line = options[Math.floor(Math.random() * options.length)] ?? ''
@@ -65,6 +65,7 @@ const TICK_MS = 40
 const ticks = (seconds: number) => Math.round((seconds * 1000) / TICK_MS)
 const INTRO = ticks(2.5)
 const STROLL = ticks(10)
+const WAKE = ticks(6) // a woken crab's walk before it dozes off again
 const HOP = ticks(0.8)
 const HOP_HEIGHT = 4 // pixels
 const SPEED = 4 // pixels a second, walking
@@ -414,7 +415,8 @@ const Walker: ClientModule<JsonValue, Redraw> = (raw, surface: ClientSurface<Red
       if (event.x < held.x || event.x >= held.x + CRAB_COLS * scale) return
       held.jump = HOP
       speech.quiet = 0
-      say('click')
+      // Woken up: grumbles, walks a few seconds, then back to sleep.
+      if (held.phase === 'sleep') { held.phase = 'stroll'; held.tick = STROLL - WAKE; say('woken') } else say('click')
       surface.setState({ tick: held.tick, jump: held.jump })
     })
   }
@@ -439,7 +441,10 @@ const Walker: ClientModule<JsonValue, Redraw> = (raw, surface: ClientSurface<Red
 
   const { Box, Text } = surface.elements
   const half = scale / 2
-  const { g, left, top, zs } = frame(live, groundOf(surface), scale)
+  const ground = groundOf(surface)
+  const { g, left, top, zs } = frame(live, ground, scale)
+  // The bubble floats over the crab, never lower than over a standing one.
+  const bubbleTop = Math.max(0, Math.min(top, ground.top - CRAB_ROWS * half) - 2)
   return (
     <Box width="100%" height="100%">
       <Box position="absolute" left={left} top={top} flexDirection="column">
@@ -452,7 +457,7 @@ const Walker: ClientModule<JsonValue, Redraw> = (raw, surface: ClientSurface<Red
         ))}
       </Box>
       {speech.left > 0 && speech.line !== '' ? (
-        <Box position="absolute" left={Math.max(0, Math.min(left, surface.columns - speech.line.length - 3))} top={Math.max(0, top - 2)} backgroundColor="#f1efe8" paddingX={1}>
+        <Box position="absolute" left={Math.max(0, Math.min(left, surface.columns - speech.line.length - 3))} top={bubbleTop} backgroundColor="#f1efe8" paddingX={1}>
           <Text color="#1b1b1f">{speech.line}</Text>
         </Box>
       ) : null}
